@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KraftLog" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#101113" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23101113'/%3E%3Crect x='10' y='10' width='160' height='160' rx='32' fill='none' stroke='%23D4AF6A' stroke-width='4'/%3E%3Ctext x='90' y='110' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='64' font-weight='700' fill='%23D4AF6A'%3EKL%3C/text%3E%3C/svg%3E" />
+  <title>KRAFTLOG – Obsidian &amp; Champagner</title>
+  <style>
+    :root {
+      --bg: #101113;
+      --card: #191B1F;
+      --card2: #23262B;
+      --border: #2D3036;
+      --text: #F5F3EF;
+      --muted: #8E929B;
+      --accent: #D4AF6A;
+      --accent-text: #141108;
+      --done-bg: #221F18;
+      --timer-bg: #1B1914;
+      --danger: #D96B6B;
+      --danger-soft: rgba(217, 107, 107, 0.14);
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+    body {
+      padding-bottom: calc(165px + var(--safe-bottom));
+      line-height: 1.4;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(16, 17, 19, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .clock-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    main {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title { font-weight: 700; font-size: 1rem; margin: 0; letter-spacing: -0.01em; }
+    .warmup-label {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .prog-line { font-size: 0.78rem; color: var(--accent); margin-bottom: 8px; font-weight: 500; }
+    button {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--card2);
+      touch-action: manipulation;
+      transition: opacity 0.15s, transform 0.06s, background 0.15s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-accent { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-block { width: 100%; display: block; text-align: center; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill-toggle {
+      font-size: 0.74rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill-toggle.on { background: var(--done-bg); border-color: var(--accent); color: var(--accent); }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 16px;
+      font-family: inherit;
+      width: 100%;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus { outline: 1.5px solid var(--accent); border-color: var(--accent); }
+
+    /* iPhone 17 (402pt) optimized set grids */
+    .set-grid {
+      display: grid;
+      grid-template-columns: 20px 52px 54px 1fr 38px;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 6px;
+      padding: 3px 3px;
+      border-radius: 9px;
+    }
+    .set-grid.warmup-grid {
+      grid-template-columns: 1fr 54px 114px 38px;
+    }
+    .set-grid.header {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      padding: 0 3px;
+      text-align: center;
+    }
+    .set-grid.header span:first-child { text-align: left; }
+    .set-num { text-align: center; font-weight: 700; font-size: 0.8rem; color: var(--muted); }
+    .prev-val {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .set-input {
+      text-align: center;
+      padding: 5px 2px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      height: 36px;
+    }
+    .rep-stepper { display: flex; align-items: center; gap: 3px; }
+    .step-btn {
+      width: 30px;
+      height: 36px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .check-btn {
+      height: 36px;
+      width: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .set-row.done { background: var(--done-bg); }
+    .set-row.done .check-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Sticky Rest Timer above Safe Area Nav */
+    #rest-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(62px + var(--safe-bottom));
+      z-index: 30;
+      background: var(--timer-bg);
+      border-top: 1px solid var(--accent);
+      padding: 10px 16px;
+      display: none;
+    }
+    #rest-bar.active { display: block; }
+    .rest-inner { max-width: 460px; margin: 0 auto; }
+    .rest-progress-bg { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
+    .rest-progress-fill { height: 100%; background: var(--accent); width: 100%; transition: width 0.25s linear; }
+    .rest-time { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Bottom Navigation with iPhone Home Indicator Safe Area */
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(62px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(16, 17, 19, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 40;
+    }
+    nav button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    nav button.active { color: var(--accent); }
+    nav button span.icon { font-size: 1.15rem; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KRAFTLOG</h1>
+    <div id="workout-clock" class="clock-pill hidden">00:00</div>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="rest-bar">
+    <div class="rest-inner">
+      <div class="rest-progress-bg"><div id="rest-fill" class="rest-progress-fill"></div></div>
+      <div class="row-between">
+        <div>
+          <div class="muted" style="font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;">Pause</div>
+          <div id="rest-display" class="rest-time">01:00</div>
+        </div>
+        <div class="row">
+          <button class="btn-sm" onclick="adjustRest(-15)">-15s</button>
+          <button class="btn-sm" onclick="adjustRest(15)">+15s</button>
+          <button class="btn-sm btn-accent" onclick="stopRest()">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-root" class="hidden"></div>
+
+  <nav>
+    <button id="nav-train" class="active" onclick="switchTab('train')">
+      <span class="icon">🏋️</span><span>Training</span>
+    </button>
+    <button id="nav-plans" onclick="switchTab('plans')">
+      <span class="icon">📋</span><span>Pläne</span>
+    </button>
+    <button id="nav-history" onclick="switchTab('history')">
+      <span class="icon">📈</span><span>Verlauf</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'kraftlog_obsidian_v1';
+
+    const EXERCISE_CATALOG = [
+      'Liegestütze',
+      'KH-Rudern',
+      'Chin-Ups',
+      'Pull-Ups',
+      'KH-Schulterdrücken',
+      'KH-Bankdrücken',
+      'KH-Bizepscurls',
+      'KH-Trizepsdrücken',
+      'Seitheben (KH)',
+      'Dips',
+      'Goblet Squats (KH)',
+      'Rumänisches Kreuzheben (KH)',
+      'Ausfallschritte (KH)',
+      'Bulgarian Split Squats',
+      'Plank (Sek.)'
+    ];
+
+    const DEFAULT_DATA = {
+      showProgression: true,
+      plans: [
+        {
+          id: 'p_main',
+          name: 'Mein Oberkörper-Plan',
+          exercises: [
+            {
+              name: 'Aufwärm-Supersatz',
+              isWarmupSuperset: true,
+              restSec: 0,
+              sets: [
+                { label: 'Liegestütze', weight: '', reps: 10 },
+                { label: 'KH-Rudern', weight: 7, reps: 10 }
+              ]
+            },
+            {
+              name: 'Liegestütze',
+              isWarmupSuperset: false,
+              restSec: 60,
+              sets: [
+                { weight: '', reps: 15 },
+                { weight: '', reps: 8 }
+              ]
+            },
+            {
+              name: 'KH-Rudern',
+              isWarmupSuperset: false,
+              restSec: 60,
+              sets: [
+                { weight: 20, reps: 12 },
+                { weight: 20, reps: 10 }
+              ]
+            },
+            {
+              name: 'Chin-Ups',
+              isWarmupSuperset: false,
+              restSec: 60,
+              sets: [
+                { weight: '', reps: 4 },
+                { weight: '', reps: 4 }
+              ]
+            }
+          ]
+        }
+      ],
+      history: [],
+      activeWorkout: null
+    };
+
+    let state = loadState();
+    let currentTab = 'train';
+    let restEndTime = null;
+    let restTotalSec = 60;
+    let restInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!parsed.plans) parsed.plans = structuredClone(DEFAULT_DATA.plans);
+        if (!parsed.history) parsed.history = [];
+        if (typeof parsed.showProgression !== 'boolean') parsed.showProgression = true;
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.22, 0.44].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = idx === 2 ? 1046 : 880;
+          gain.gain.setValueAtTime(0.16, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.18);
+        });
+      } catch {}
+      if (navigator.vibrate) navigator.vibrate([160, 70, 160]);
+    }
+
+    function startRest(seconds) {
+      if (!seconds || seconds <= 0) return;
+      restTotalSec = Number(seconds);
+      restEndTime = Date.now() + restTotalSec * 1000;
+      document.getElementById('rest-bar').classList.add('active');
+      updateRestUI();
+      clearInterval(restInterval);
+      restInterval = setInterval(updateRestUI, 250);
+    }
+
+    function adjustRest(delta) {
+      if (!restEndTime) return;
+      restEndTime += delta * 1000;
+      if (delta > 0) restTotalSec += delta;
+      updateRestUI();
+    }
+
+    function stopRest() {
+      clearInterval(restInterval);
+      restEndTime = null;
+      document.getElementById('rest-bar').classList.remove('active');
+    }
+
+    function updateRestUI() {
+      if (!restEndTime) return;
+      const remaining = Math.ceil((restEndTime - Date.now()) / 1000);
+      if (remaining <= 0) {
+        stopRest();
+        playBeep();
+        return;
+      }
+      document.getElementById('rest-display').textContent = formatTime(remaining);
+      document.getElementById('rest-fill').style.width = Math.min(100, Math.max(0, (remaining / restTotalSec) * 100)) + '%';
+    }
+
+    function updateWorkoutClock() {
+      const el = document.getElementById('workout-clock');
+      if (!state.activeWorkout) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.textContent = formatTime(Math.floor((Date.now() - state.activeWorkout.startedAt) / 1000));
+    }
+
+    function getLastExerciseHistory(exName, isWarmup) {
+      for (const w of state.history) {
+        const match = w.exercises.find(
+          e => e.name.toLowerCase() === exName.toLowerCase() && Boolean(e.isWarmupSuperset) === Boolean(isWarmup)
+        );
+        if (match && match.sets.some(s => s.done)) return match.sets.filter(s => s.done);
+      }
+      return null;
+    }
+
+    function startWorkoutFromPlan(planId) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (!plan) return;
+      state.activeWorkout = {
+        id: 'w_' + Date.now(),
+        planId: plan.id,
+        name: plan.name,
+        startedAt: Date.now(),
+        exercises: plan.exercises.map(ex => {
+          const prev = getLastExerciseHistory(ex.name, ex.isWarmupSuperset);
+          const sets = ex.sets.map((preset, idx) => ({
+            label: preset.label || '',
+            weight: prev && prev[idx] ? prev[idx].weight : preset.weight,
+            reps: prev && prev[idx] ? prev[idx].reps : preset.reps,
+            prevWeight: prev && prev[idx] ? prev[idx].weight : preset.weight,
+            prevReps: prev && prev[idx] ? prev[idx].reps : preset.reps,
+            done: false
+          }));
+          return { name: ex.name, isWarmupSuperset: Boolean(ex.isWarmupSuperset), restSec: Number(ex.restSec) || 0, sets };
+        })
+      };
+      saveState();
+      currentTab = 'train';
+      render();
+    }
+
+    function startEmptyWorkout() {
+      state.activeWorkout = { id: 'w_' + Date.now(), name: 'Freies Training', startedAt: Date.now(), exercises: [] };
+      saveState();
+      currentTab = 'train';
+      render();
+    }
+
+    function toggleProgression() { state.showProgression = !state.showProgression; saveState(); render(); }
+
+    function toggleSetDone(exIdx, setIdx) {
+      const ex = state.activeWorkout.exercises[exIdx];
+      const set = ex.sets[setIdx];
+      set.done = !set.done;
+      saveState();
+      if (set.done && ex.restSec > 0) startRest(ex.restSec);
+      render();
+    }
+
+    function updateSetField(exIdx, setIdx, field, val) {
+      state.activeWorkout.exercises[exIdx].sets[setIdx][field] = val;
+      saveState();
+      if (state.showProgression) render();
+    }
+
+    function stepReps(exIdx, setIdx, delta) {
+      const s = state.activeWorkout.exercises[exIdx].sets[setIdx];
+      s.reps = Math.max(0, (parseInt(s.reps, 10) || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function updateActiveRest(exIdx, val) {
+      state.activeWorkout.exercises[exIdx].restSec = Math.max(0, Number(val) || 0);
+      saveState();
+    }
+
+    function addSetToActive(exIdx) {
+      const ex = state.activeWorkout.exercises[exIdx];
+      const last = ex.sets[ex.sets.length - 1] || { weight: '', reps: 10, label: '' };
+      ex.sets.push({ label: ex.isWarmupSuperset ? 'Übung' : '', weight: last.weight, reps: last.reps, prevWeight: '', prevReps: '', done: false });
+      saveState();
+      render();
+    }
+
+    function removeSetFromActive(exIdx) {
+      const ex = state.activeWorkout.exercises[exIdx];
+      if (ex.sets.length > 1) { ex.sets.pop(); saveState(); render(); }
+    }
+
+    function computeProgressionText(ex) {
+      let curReps = 0, prevReps = 0, curMaxW = 0, prevMaxW = 0;
+      ex.sets.forEach(s => {
+        const cr = parseInt(s.reps, 10) || 0, pr = parseInt(s.prevReps, 10) || 0;
+        const cw = parseFloat(s.weight) || 0, pw = parseFloat(s.prevWeight) || 0;
+        curReps += cr; prevReps += pr;
+        if (cw > curMaxW) curMaxW = cw;
+        if (pw > prevMaxW) prevMaxW = pw;
+      });
+      const diffReps = curReps - prevReps;
+      const diffW = +(curMaxW - prevMaxW).toFixed(1);
+      const repStr = diffReps > 0 ? `+${diffReps} Wdh` : diffReps < 0 ? `${diffReps} Wdh` : `±0 Wdh`;
+      const wStr = diffW > 0 ? `+${diffW} kg` : diffW < 0 ? `${diffW} kg` : (curMaxW > 0 ? `${curMaxW} kg stabil` : 'BW');
+      const arrow = (diffReps > 0 || diffW > 0) ? '▲' : (diffReps < 0 || diffW < 0) ? '▼' : '•';
+      return `${arrow} ${repStr} · ${wStr}`;
+    }
+
+    function finishWorkout() {
+      const w = state.activeWorkout;
+      const doneSets = w.exercises.reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
+      if (doneSets === 0) {
+        if (!confirm('Noch kein Satz abgehakt. Training verwerfen?')) return;
+        state.activeWorkout = null; stopRest(); saveState(); render(); return;
+      }
+      if (!confirm('Training abschließen und im Verlauf speichern?')) return;
+      w.endedAt = Date.now();
+      w.durationSec = Math.floor((w.endedAt - w.startedAt) / 1000);
+      state.history.unshift(w);
+      state.activeWorkout = null;
+      stopRest();
+      saveState();
+      currentTab = 'history';
+      render();
+    }
+
+    function cancelWorkout() {
+      if (!confirm('Aktives Training abbrechen?')) return;
+      state.activeWorkout = null; stopRest(); saveState(); render();
+    }
+
+    function openAddExerciseModal(targetType, planId = null) {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      const options = EXERCISE_CATALOG.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
+        + `<option value="__custom__">+ Eigene Übung eingeben...</option>`;
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal">
+            <h3>Übung hinzufügen</h3>
+            <div class="field">
+              <label>Übung auswählen</label>
+              <select id="m-ex-select" onchange="toggleCustomExInput()">${options}</select>
+            </div>
+            <div class="field hidden" id="m-custom-wrap">
+              <label>Eigener Übungsname</label>
+              <input id="m-ex-custom" type="text" placeholder="z.B. Face Pulls" />
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Sätze</label><input id="m-sets" type="number" min="1" max="10" value="2" /></div>
+              <div class="field"><label>Pause (Sek.)</label><input id="m-rest" type="number" min="0" max="300" value="60" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Gewicht (leer = BW)</label><input id="m-weight" type="number" step="0.5" placeholder="BW" /></div>
+              <div class="field"><label>Wiederholungen</label><input id="m-reps" type="number" min="1" value="10" /></div>
+            </div>
+            <div class="row mt-12">
+              <button style="flex:1;" onclick="closeModal()">Abbrechen</button>
+              <button class="btn-accent" style="flex:1;" onclick="confirmAddExercise('${targetType}', '${planId || ''}')">Hinzufügen</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleCustomExInput() {
+      document.getElementById('m-custom-wrap').classList.toggle('hidden', document.getElementById('m-ex-select').value !== '__custom__');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function confirmAddExercise(targetType, planId) {
+      const sel = document.getElementById('m-ex-select').value;
+      const name = sel === '__custom__' ? document.getElementById('m-ex-custom').value.trim() : sel;
+      if (!name) { alert('Bitte einen Übungsnamen angeben.'); return; }
+      const setCount = Math.max(1, parseInt(document.getElementById('m-sets').value, 10) || 2);
+      const restSec = Math.max(0, parseInt(document.getElementById('m-rest').value, 10) || 0);
+      const weightVal = document.getElementById('m-weight').value.trim();
+      const weight = weightVal === '' ? '' : parseFloat(weightVal);
+      const reps = Math.max(1, parseInt(document.getElementById('m-reps').value, 10) || 10);
+
+      if (targetType === 'plan') {
+        const plan = state.plans.find(p => p.id === planId);
+        if (plan) plan.exercises.push({ name, isWarmupSuperset: false, restSec, sets: Array.from({ length: setCount }, () => ({ weight, reps })) });
+      } else if (targetType === 'active' && state.activeWorkout) {
+        const prev = getLastExerciseHistory(name, false);
+        state.activeWorkout.exercises.push({
+          name, isWarmupSuperset: false, restSec,
+          sets: Array.from({ length: setCount }, (_, i) => ({
+            label: '',
+            weight: prev && prev[i] ? prev[i].weight : weight,
+            reps: prev && prev[i] ? prev[i].reps : reps,
+            prevWeight: prev && prev[i] ? prev[i].weight : weight,
+            prevReps: prev && prev[i] ? prev[i].reps : reps,
+            done: false
+          }))
+        });
+      }
+      saveState(); closeModal(); render();
+    }
+
+    function createPlan() {
+      const name = prompt('Name des neuen Trainingsplans:');
+      if (!name || !name.trim()) return;
+      state.plans.push({ id: 'p_' + Date.now(), name: name.trim(), exercises: [] });
+      saveState(); render();
+    }
+
+    function deletePlan(planId) {
+      if (!confirm('Diesen Trainingsplan wirklich löschen?')) return;
+      state.plans = state.plans.filter(p => p.id !== planId);
+      saveState(); render();
+    }
+
+    function removeExerciseFromPlan(planId, exIdx) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (!plan) return;
+      plan.exercises.splice(exIdx, 1);
+      saveState(); render();
+    }
+
+    function exportJSON() {
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `kraftlog-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function exportCSV() {
+      if (state.history.length === 0) { alert('Noch keine abgeschlossenen Trainings für den CSV-Export vorhanden.'); return; }
+      const rows = [['Datum', 'Plan', 'Dauer_Sek', 'Uebung', 'Typ', 'Satz', 'Gewicht_kg', 'Wiederholungen']];
+      state.history.forEach(w => {
+        const dateStr = new Date(w.startedAt).toISOString().slice(0, 10);
+        w.exercises.forEach(ex => {
+          ex.sets.forEach((s, idx) => {
+            if (!s.done) return;
+            const exLabel = ex.isWarmupSuperset && s.label ? `${ex.name}: ${s.label}` : ex.name;
+            rows.push([dateStr, w.name, w.durationSec || 0, exLabel, ex.isWarmupSuperset ? 'Aufwaermen' : 'Arbeitssatz', idx + 1, s.weight === '' ? 'BW' : s.weight, s.reps || 0]);
+          });
+        });
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `kraftlog-verlauf-${new Date().toISOString().slice(0, 10)}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.plans || !imported.history) throw new Error();
+          state = imported; saveState(); alert('Backup erfolgreich importiert.'); render();
+        } catch { alert('Ungültige Backup-Datei.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['train', 'plans', 'history'].forEach(t => document.getElementById('nav-' + t).classList.toggle('active', t === tab));
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    function renderTrainTab() {
+      const w = state.activeWorkout;
+      if (!w) {
+        let html = `
+          <div class="card">
+            <h2 class="card-title">Bereit für dein Training</h2>
+            <p class="muted" style="margin:6px 0 12px;">Deine letzten Gewichte und Wiederholungen werden beim Start automatisch geladen.</p>
+            <button class="btn-accent btn-block" onclick="startWorkoutFromPlan('${state.plans[0]?.id || ''}')">
+              ${state.plans[0] ? 'Start: ' + escapeHtml(state.plans[0].name) : '+ Freies Training'}
+            </button>
+          </div>
+          <h3 class="muted" style="margin:16px 0 8px; text-transform:uppercase; font-size:0.74rem; letter-spacing:0.08em;">Alle Pläne</h3>
+        `;
+        state.plans.forEach(p => {
+          html += `
+            <div class="card">
+              <div class="row-between">
+                <div>
+                  <div class="card-title">${escapeHtml(p.name)}</div>
+                  <div class="muted">${p.exercises.map(e => escapeHtml(e.name)).join(' · ') || 'Keine Übungen'}</div>
+                </div>
+                <button class="btn-accent btn-sm" onclick="startWorkoutFromPlan('${p.id}')">Start</button>
+              </div>
+            </div>
+          `;
+        });
+        html += `<button class="btn-block mt-8" onclick="startEmptyWorkout()">+ Freies Training starten</button>`;
+        return html;
+      }
+
+      let html = `
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.05rem;">${escapeHtml(w.name)}</h2>
+          <div class="row">
+            <button class="pill-toggle ${state.showProgression ? 'on' : ''}" onclick="toggleProgression()">
+              Progr. · ${state.showProgression ? 'AN' : 'AUS'}
+            </button>
+            <button class="btn-accent btn-sm" onclick="finishWorkout()">Beenden</button>
+          </div>
+        </div>
+      `;
+
+      w.exercises.forEach((ex, exIdx) => {
+        if (ex.isWarmupSuperset) {
+          html += `
+            <div class="card">
+              <div class="card-header">
+                <div class="warmup-label">${escapeHtml(ex.name)}</div>
+                <span class="muted" style="font-size:0.74rem;">Ohne Pause</span>
+              </div>
+              <div class="set-grid warmup-grid header"><span>Übung</span><span>kg</span><span>Wdh</span><span>✓</span></div>
+          `;
+          ex.sets.forEach((s, setIdx) => {
+            html += `
+              <div class="set-grid warmup-grid set-row ${s.done ? 'done' : ''}">
+                <span style="font-size:0.84rem; font-weight:600;">${escapeHtml(s.label || 'Satz ' + (setIdx + 1))}</span>
+                <input class="set-input" type="number" step="0.5" placeholder="BW" value="${escapeHtml(s.weight)}"
+                  onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)" />
+                <div class="rep-stepper">
+                  <button class="step-btn" onclick="stepReps(${exIdx}, ${setIdx}, -1)">−</button>
+                  <input class="set-input" type="number" value="${escapeHtml(s.reps)}"
+                    onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)" />
+                  <button class="step-btn" onclick="stepReps(${exIdx}, ${setIdx}, 1)">+</button>
+                </div>
+                <button class="check-btn" onclick="toggleSetDone(${exIdx}, ${setIdx})">✓</button>
+              </div>
+            `;
+          });
+          html += `</div>`;
+          return;
+        }
+
+        html += `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">${escapeHtml(ex.name)}</div>
+              <div class="row" style="gap:4px;">
+                <span class="muted" style="font-size:0.74rem;">Pause:</span>
+                <input type="number" value="${ex.restSec}" min="0" max="600" style="width:54px; padding:4px; font-size:0.85rem; text-align:center;"
+                  onchange="updateActiveRest(${exIdx}, this.value)" />
+                <span class="muted" style="font-size:0.74rem;">s</span>
+              </div>
+            </div>
+            ${state.showProgression ? `<div class="prog-line">${escapeHtml(computeProgressionText(ex))}</div>` : ''}
+            <div class="set-grid header"><span>#</span><span>Vorher</span><span>kg</span><span>Wdh</span><span>✓</span></div>
+        `;
+        ex.sets.forEach((s, setIdx) => {
+          const prevText = (s.prevReps !== '' && s.prevReps !== undefined)
+            ? `${s.prevWeight === '' || s.prevWeight === undefined ? 'BW' : s.prevWeight}×${s.prevReps}`
+            : '–';
+          html += `
+            <div class="set-grid set-row ${s.done ? 'done' : ''}">
+              <span class="set-num">${setIdx + 1}</span>
+              <span class="prev-val">${escapeHtml(prevText)}</span>
+              <input class="set-input" type="number" step="0.5" placeholder="BW" value="${escapeHtml(s.weight)}"
+                onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)" />
+              <div class="rep-stepper">
+                <button class="step-btn" onclick="stepReps(${exIdx}, ${setIdx}, -1)">−</button>
+                <input class="set-input" type="number" value="${escapeHtml(s.reps)}"
+                  onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)" />
+                <button class="step-btn" onclick="stepReps(${exIdx}, ${setIdx}, 1)">+</button>
+              </div>
+              <button class="check-btn" onclick="toggleSetDone(${exIdx}, ${setIdx})">✓</button>
+            </div>
+          `;
+        });
+        html += `
+            <div class="row mt-8">
+              <button class="btn-sm" style="flex:1;" onclick="addSetToActive(${exIdx})">+ Satz</button>
+              <button class="btn-sm btn-danger" onclick="removeSetFromActive(${exIdx})">− Satz</button>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+        <button class="btn-block mt-8" onclick="openAddExerciseModal('active')">+ Übung hinzufügen</button>
+        <button class="btn-block btn-danger mt-12" onclick="cancelWorkout()">Training abbrechen</button>
+      `;
+      return html;
+    }
+
+    function renderPlansTab() {
+      let html = `
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.05rem;">Trainingspläne</h2>
+          <button class="btn-accent btn-sm" onclick="createPlan()">+ Neuer Plan</button>
+        </div>
+      `;
+      state.plans.forEach(p => {
+        html += `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">${escapeHtml(p.name)}</div>
+              <button class="btn-sm btn-danger" onclick="deletePlan('${p.id}')">Löschen</button>
+            </div>
+        `;
+        if (p.exercises.length === 0) {
+          html += `<div class="muted" style="margin-bottom:8px;">Noch keine Übungen angelegt.</div>`;
+        } else {
+          p.exercises.forEach((ex, idx) => {
+            const detail = ex.isWarmupSuperset
+              ? ex.sets.map(s => `${s.label} (${s.weight === '' ? 'BW' : s.weight + 'kg'}×${s.reps})`).join(' + ')
+              : `${ex.sets.length} Sätze · ${ex.restSec}s Pause · Vorgabe: ${ex.sets.map(s => (s.weight === '' ? 'BW' : s.weight + 'kg') + '×' + s.reps).join(', ')}`;
+            html += `
+              <div class="row-between" style="padding:7px 0; border-top:1px solid var(--border);">
+                <div>
+                  <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(ex.name)}</div>
+                  <div class="muted" style="font-size:0.76rem;">${escapeHtml(detail)}</div>
+                </div>
+                <button class="btn-sm btn-danger" onclick="removeExerciseFromPlan('${p.id}', ${idx})">✕</button>
+              </div>
+            `;
+          });
+        }
+        html += `
+            <div class="row mt-8">
+              <button class="btn-sm" style="flex:1;" onclick="openAddExerciseModal('plan', '${p.id}')">+ Übung (Dropdown)</button>
+              <button class="btn-sm btn-accent" onclick="startWorkoutFromPlan('${p.id}')">Starten</button>
+            </div>
+          </div>
+        `;
+      });
+      return html;
+    }
+
+    function renderHistoryTab() {
+      let html = `
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">Backup &amp; Export</div>
+          <div class="muted" style="margin-bottom:10px;">JSON für Gerätewechsel (iPhone/Android), CSV für Excel oder Google Sheets.</div>
+          <div class="row">
+            <button class="btn-sm" style="flex:1;" onclick="exportJSON()">JSON Backup</button>
+            <label style="flex:1; cursor:pointer;">
+              <span class="btn-sm" style="display:block; text-align:center; background:var(--card2); border:1px solid var(--border); padding:7px 10px; border-radius:9px; font-weight:600; font-size:0.8rem;">JSON Import</span>
+              <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+            <button class="btn-sm btn-accent" style="flex:1;" onclick="exportCSV()">CSV Export</button>
+          </div>
+        </div>
+        <h2 style="margin:16px 0 10px; font-size:1.05rem;">Verlauf (${state.history.length})</h2>
+      `;
+      if (state.history.length === 0) {
+        html += `<div class="empty-state">Noch keine abgeschlossenen Trainings.</div>`;
+        return html;
+      }
+      state.history.forEach(w => {
+        const dateStr = new Date(w.startedAt).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+        let totalSets = 0;
+        w.exercises.forEach(ex => { totalSets += ex.sets.filter(s => s.done).length; });
+        html += `
+          <div class="card">
+            <div class="row-between">
+              <div class="card-title">${escapeHtml(w.name)}</div>
+              <span class="badge">${dateStr}</span>
+            </div>
+            <div class="muted" style="margin:4px 0 8px;">Dauer: ${formatTime(w.durationSec || 0)} · ${totalSets} Sätze</div>
+        `;
+        w.exercises.forEach(ex => {
+          const done = ex.sets.filter(s => s.done);
+          if (done.length === 0) return;
+          const summary = done.map(s => `${ex.isWarmupSuperset && s.label ? s.label + ' ' : ''}${s.weight === '' ? 'BW' : s.weight + 'kg'}×${s.reps}`).join(', ');
+          html += `<div style="font-size:0.84rem; margin-top:4px;"><strong>${escapeHtml(ex.name)}:</strong> <span class="muted">${escapeHtml(summary)}</span></div>`;
+        });
+        html += `</div>`;
+      });
+      return html;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (currentTab === 'train') app.innerHTML = renderTrainTab();
+      else if (currentTab === 'plans') app.innerHTML = renderPlansTab();
+      else app.innerHTML = renderHistoryTab();
+      updateWorkoutClock();
+    }
+
+    setInterval(updateWorkoutClock, 1000);
+    render();
+  </script>
+</body>
+</html>
