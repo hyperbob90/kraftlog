@@ -37,10 +37,7 @@
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
     }
-    body {
-      padding-bottom: calc(165px + var(--safe-bottom));
-      line-height: 1.4;
-    }
+    body { padding-bottom: calc(165px + var(--safe-bottom)); line-height: 1.4; }
     header {
       position: sticky;
       top: 0;
@@ -72,11 +69,7 @@
       padding: 4px 11px;
       border-radius: 999px;
     }
-    main {
-      max-width: 460px;
-      margin: 0 auto;
-      padding: 14px 14px;
-    }
+    main { max-width: 460px; margin: 0 auto; padding: 14px 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -84,21 +77,9 @@
       padding: 13px;
       margin-bottom: 12px;
     }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .card-title { font-weight: 700; font-size: 1rem; margin: 0; letter-spacing: -0.01em; }
-    .warmup-label {
-      color: var(--accent);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+    .warmup-label { color: var(--accent); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
     .muted { color: var(--muted); font-size: 0.82rem; }
     .prog-line { font-size: 0.78rem; color: var(--accent); margin-bottom: 8px; font-weight: 500; }
     button {
@@ -119,7 +100,7 @@
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
     .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
     .btn-block { width: 100%; display: block; text-align: center; }
-    .row { display: flex; gap: 8px; align-items: center; }
+    .row { display: flex; gap: 6px; align-items: center; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .pill-toggle {
       font-size: 0.74rem;
@@ -154,9 +135,7 @@
       padding: 3px 3px;
       border-radius: 9px;
     }
-    .set-grid.warmup-grid {
-      grid-template-columns: 1fr 54px 114px 38px;
-    }
+    .set-grid.warmup-grid { grid-template-columns: 1fr 54px 114px 38px; }
     .set-grid.header {
       font-size: 0.66rem;
       text-transform: uppercase;
@@ -176,13 +155,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .set-input {
-      text-align: center;
-      padding: 5px 2px;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      height: 36px;
-    }
+    .set-input { text-align: center; padding: 5px 2px; font-variant-numeric: tabular-nums; font-weight: 600; height: 36px; }
     .rep-stepper { display: flex; align-items: center; gap: 3px; }
     .step-btn {
       width: 30px;
@@ -212,14 +185,43 @@
       color: var(--muted);
     }
     .set-row.done { background: var(--done-bg); }
-    .set-row.done .check-btn {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 800;
-    }
+    .set-row.done .check-btn { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 800; }
 
-    /* Sticky Rest Timer above Safe Area Nav */
+    /* Mini-Training History View */
+    .hist-ex {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 8px;
+    }
+    .hist-ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .hist-ex-title { font-weight: 700; font-size: 0.86rem; }
+    .hist-set-row {
+      display: grid;
+      grid-template-columns: 1fr 74px 74px;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 3px 0;
+      border-top: 1px solid rgba(45, 48, 54, 0.55);
+      font-variant-numeric: tabular-nums;
+    }
+    .hist-set-row.head {
+      border-top: none;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
+    .hist-set-row span:nth-child(2), .hist-set-row span:nth-child(3) { text-align: right; }
+
+    /* Sticky Rest Timer */
     #rest-bar {
       position: fixed;
       left: 0;
@@ -257,13 +259,17 @@
       padding: 18px;
       width: 100%;
       max-width: 400px;
+      max-height: 85vh;
+      overflow-y: auto;
     }
     .modal h3 { margin: 0 0 12px; font-size: 1.05rem; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .edit-set-row { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .edit-set-row.warmup { grid-template-columns: 1.4fr 0.8fr 0.8fr; }
 
-    /* Bottom Navigation with iPhone Home Indicator Safe Area */
+    /* Bottom Navigation */
     nav {
       position: fixed;
       left: 0;
@@ -294,15 +300,7 @@
     nav button.active { color: var(--accent); }
     nav button span.icon { font-size: 1.15rem; }
 
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--card2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
+    .badge { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--muted); border: 1px solid var(--border); }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
     .hidden { display: none !important; }
     .mt-8 { margin-top: 8px; }
@@ -350,24 +348,6 @@
 
   <script>
     const STORAGE_KEY = 'kraftlog_obsidian_v1';
-
-    const EXERCISE_CATALOG = [
-      'Liegestütze',
-      'KH-Rudern',
-      'Chin-Ups',
-      'Pull-Ups',
-      'KH-Schulterdrücken',
-      'KH-Bankdrücken',
-      'KH-Bizepscurls',
-      'KH-Trizepsdrücken',
-      'Seitheben (KH)',
-      'Dips',
-      'Goblet Squats (KH)',
-      'Rumänisches Kreuzheben (KH)',
-      'Ausfallschritte (KH)',
-      'Bulgarian Split Squats',
-      'Plank (Sek.)'
-    ];
 
     const DEFAULT_DATA = {
       showProgression: true,
@@ -424,6 +404,7 @@
     let restEndTime = null;
     let restTotalSec = 60;
     let restInterval = null;
+    let editingDraft = null;
 
     function loadState() {
       try {
@@ -440,6 +421,18 @@
     }
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function getUserExerciseCatalog() {
+      const set = new Set(['Liegestütze', 'KH-Rudern', 'Chin-Ups']);
+      state.plans.forEach(p => p.exercises.forEach(e => {
+        if (!e.isWarmupSuperset && e.name) set.add(e.name);
+        if (e.isWarmupSuperset) e.sets.forEach(s => { if (s.label) set.add(s.label); });
+      }));
+      state.history.forEach(w => w.exercises.forEach(e => {
+        if (!e.isWarmupSuperset && e.name) set.add(e.name);
+      }));
+      return Array.from(set);
+    }
 
     function formatTime(sec) {
       sec = Math.max(0, Math.floor(sec));
@@ -491,11 +484,7 @@
     function updateRestUI() {
       if (!restEndTime) return;
       const remaining = Math.ceil((restEndTime - Date.now()) / 1000);
-      if (remaining <= 0) {
-        stopRest();
-        playBeep();
-        return;
-      }
+      if (remaining <= 0) { stopRest(); playBeep(); return; }
       document.getElementById('rest-display').textContent = formatTime(remaining);
       document.getElementById('rest-fill').style.width = Math.min(100, Math.max(0, (remaining / restTotalSec) * 100)) + '%';
     }
@@ -545,9 +534,7 @@
 
     function startEmptyWorkout() {
       state.activeWorkout = { id: 'w_' + Date.now(), name: 'Freies Training', startedAt: Date.now(), exercises: [] };
-      saveState();
-      currentTab = 'train';
-      render();
+      saveState(); currentTab = 'train'; render();
     }
 
     function toggleProgression() { state.showProgression = !state.showProgression; saveState(); render(); }
@@ -570,8 +557,7 @@
     function stepReps(exIdx, setIdx, delta) {
       const s = state.activeWorkout.exercises[exIdx].sets[setIdx];
       s.reps = Math.max(0, (parseInt(s.reps, 10) || 0) + delta);
-      saveState();
-      render();
+      saveState(); render();
     }
 
     function updateActiveRest(exIdx, val) {
@@ -583,8 +569,7 @@
       const ex = state.activeWorkout.exercises[exIdx];
       const last = ex.sets[ex.sets.length - 1] || { weight: '', reps: 10, label: '' };
       ex.sets.push({ label: ex.isWarmupSuperset ? 'Übung' : '', weight: last.weight, reps: last.reps, prevWeight: '', prevReps: '', done: false });
-      saveState();
-      render();
+      saveState(); render();
     }
 
     function removeSetFromActive(exIdx) {
@@ -621,10 +606,7 @@
       w.durationSec = Math.floor((w.endedAt - w.startedAt) / 1000);
       state.history.unshift(w);
       state.activeWorkout = null;
-      stopRest();
-      saveState();
-      currentTab = 'history';
-      render();
+      stopRest(); saveState(); currentTab = 'history'; render();
     }
 
     function cancelWorkout() {
@@ -632,10 +614,18 @@
       state.activeWorkout = null; stopRest(); saveState(); render();
     }
 
+    function deleteHistoryEntry(idx) {
+      if (!confirm('Diesen Eintrag aus dem Verlauf löschen?')) return;
+      state.history.splice(idx, 1);
+      saveState(); render();
+    }
+
+    // Modal: Add Exercise (only user's own exercises + custom)
     function openAddExerciseModal(targetType, planId = null) {
       const root = document.getElementById('modal-root');
       root.classList.remove('hidden');
-      const options = EXERCISE_CATALOG.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
+      const catalog = getUserExerciseCatalog();
+      const options = catalog.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
         + `<option value="__custom__">+ Eigene Übung eingeben...</option>`;
       root.innerHTML = `
         <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
@@ -647,7 +637,7 @@
             </div>
             <div class="field hidden" id="m-custom-wrap">
               <label>Eigener Übungsname</label>
-              <input id="m-ex-custom" type="text" placeholder="z.B. Face Pulls" />
+              <input id="m-ex-custom" type="text" placeholder="z.B. Dips" />
             </div>
             <div class="grid-2">
               <div class="field"><label>Sätze</label><input id="m-sets" type="number" min="1" max="10" value="2" /></div>
@@ -670,10 +660,99 @@
       document.getElementById('m-custom-wrap').classList.toggle('hidden', document.getElementById('m-ex-select').value !== '__custom__');
     }
 
+    // Modal: Edit Exercise inside a Plan
+    function openEditExerciseModal(planId, exIdx) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (!plan || !plan.exercises[exIdx]) return;
+      editingDraft = { planId, exIdx, data: structuredClone(plan.exercises[exIdx]) };
+      renderEditExerciseModal();
+    }
+
+    function renderEditExerciseModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      const ex = editingDraft.data;
+      const isW = Boolean(ex.isWarmupSuperset);
+
+      let setsHtml = isW
+        ? `<div class="edit-set-row warmup muted" style="font-size:0.7rem;"><span>Übung</span><span>kg (BW)</span><span>Wdh</span></div>`
+        : `<div class="edit-set-row muted" style="font-size:0.7rem;"><span>#</span><span>kg (BW)</span><span>Wdh</span></div>`;
+
+      ex.sets.forEach((s, idx) => {
+        if (isW) {
+          setsHtml += `
+            <div class="edit-set-row warmup">
+              <input type="text" value="${escapeHtml(s.label || '')}" onchange="editingDraft.data.sets[${idx}].label = this.value" />
+              <input type="number" step="0.5" placeholder="BW" value="${escapeHtml(s.weight)}" onchange="editingDraft.data.sets[${idx}].weight = this.value === '' ? '' : parseFloat(this.value)" />
+              <input type="number" min="1" value="${escapeHtml(s.reps)}" onchange="editingDraft.data.sets[${idx}].reps = parseInt(this.value, 10) || 1" />
+            </div>
+          `;
+        } else {
+          setsHtml += `
+            <div class="edit-set-row">
+              <span class="muted" style="text-align:center;">${idx + 1}</span>
+              <input type="number" step="0.5" placeholder="BW" value="${escapeHtml(s.weight)}" onchange="editingDraft.data.sets[${idx}].weight = this.value === '' ? '' : parseFloat(this.value)" />
+              <input type="number" min="1" value="${escapeHtml(s.reps)}" onchange="editingDraft.data.sets[${idx}].reps = parseInt(this.value, 10) || 1" />
+            </div>
+          `;
+        }
+      });
+
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal">
+            <h3>Übung bearbeiten</h3>
+            <div class="field">
+              <label>Name</label>
+              <input type="text" value="${escapeHtml(ex.name)}" onchange="editingDraft.data.name = this.value" />
+            </div>
+            <div class="field">
+              <label>Pausenzeit in Sekunden (0 = keine Pause)</label>
+              <input type="number" min="0" max="600" value="${ex.restSec}" onchange="editingDraft.data.restSec = Math.max(0, parseInt(this.value, 10) || 0)" />
+            </div>
+            <div class="field">
+              <label>Sätze &amp; Vorgaben</label>
+              ${setsHtml}
+              <div class="row mt-8">
+                <button class="btn-sm" style="flex:1;" onclick="addDraftSet()">+ Satz</button>
+                <button class="btn-sm btn-danger" onclick="removeDraftSet()">− Satz</button>
+              </div>
+            </div>
+            <div class="row mt-12">
+              <button style="flex:1;" onclick="closeModal()">Abbrechen</button>
+              <button class="btn-accent" style="flex:1;" onclick="saveEditExercise()">Speichern</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addDraftSet() {
+      const sets = editingDraft.data.sets;
+      const last = sets[sets.length - 1] || { label: 'Übung', weight: '', reps: 10 };
+      sets.push({ label: editingDraft.data.isWarmupSuperset ? (last.label || 'Übung') : '', weight: last.weight, reps: last.reps });
+      renderEditExerciseModal();
+    }
+
+    function removeDraftSet() {
+      if (editingDraft.data.sets.length > 1) { editingDraft.data.sets.pop(); renderEditExerciseModal(); }
+    }
+
+    function saveEditExercise() {
+      const plan = state.plans.find(p => p.id === editingDraft.planId);
+      if (plan) {
+        editingDraft.data.name = (editingDraft.data.name || '').trim() || 'Übung';
+        plan.exercises[editingDraft.exIdx] = editingDraft.data;
+        saveState();
+      }
+      editingDraft = null; closeModal(); render();
+    }
+
     function closeModal() {
       const root = document.getElementById('modal-root');
       root.classList.add('hidden');
       root.innerHTML = '';
+      editingDraft = null;
     }
 
     function confirmAddExercise(targetType, planId) {
@@ -921,21 +1000,24 @@
           p.exercises.forEach((ex, idx) => {
             const detail = ex.isWarmupSuperset
               ? ex.sets.map(s => `${s.label} (${s.weight === '' ? 'BW' : s.weight + 'kg'}×${s.reps})`).join(' + ')
-              : `${ex.sets.length} Sätze · ${ex.restSec}s Pause · Vorgabe: ${ex.sets.map(s => (s.weight === '' ? 'BW' : s.weight + 'kg') + '×' + s.reps).join(', ')}`;
+              : `${ex.sets.length} Sätze · ${ex.restSec}s Pause · ${ex.sets.map(s => (s.weight === '' ? 'BW' : s.weight + 'kg') + '×' + s.reps).join(', ')}`;
             html += `
               <div class="row-between" style="padding:7px 0; border-top:1px solid var(--border);">
-                <div>
+                <div style="min-width:0; flex:1;">
                   <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(ex.name)}</div>
                   <div class="muted" style="font-size:0.76rem;">${escapeHtml(detail)}</div>
                 </div>
-                <button class="btn-sm btn-danger" onclick="removeExerciseFromPlan('${p.id}', ${idx})">✕</button>
+                <div class="row">
+                  <button class="btn-sm" onclick="openEditExerciseModal('${p.id}', ${idx})">✎</button>
+                  <button class="btn-sm btn-danger" onclick="removeExerciseFromPlan('${p.id}', ${idx})">✕</button>
+                </div>
               </div>
             `;
           });
         }
         html += `
             <div class="row mt-8">
-              <button class="btn-sm" style="flex:1;" onclick="openAddExerciseModal('plan', '${p.id}')">+ Übung (Dropdown)</button>
+              <button class="btn-sm" style="flex:1;" onclick="openAddExerciseModal('plan', '${p.id}')">+ Übung</button>
               <button class="btn-sm btn-accent" onclick="startWorkoutFromPlan('${p.id}')">Starten</button>
             </div>
           </div>
@@ -964,23 +1046,53 @@
         html += `<div class="empty-state">Noch keine abgeschlossenen Trainings.</div>`;
         return html;
       }
-      state.history.forEach(w => {
-        const dateStr = new Date(w.startedAt).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+      state.history.forEach((w, wIdx) => {
+        const dt = new Date(w.startedAt);
+        const dateStr = dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
         let totalSets = 0;
-        w.exercises.forEach(ex => { totalSets += ex.sets.filter(s => s.done).length; });
+        let totalVol = 0;
+        w.exercises.forEach(ex => ex.sets.forEach(s => {
+          if (s.done) {
+            totalSets++;
+            if (!ex.isWarmupSuperset) totalVol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+          }
+        }));
         html += `
           <div class="card">
             <div class="row-between">
-              <div class="card-title">${escapeHtml(w.name)}</div>
-              <span class="badge">${dateStr}</span>
+              <div>
+                <div class="card-title">${escapeHtml(w.name)}</div>
+                <div class="muted" style="font-size:0.76rem;">${dateStr}, ${timeStr} Uhr · ${formatTime(w.durationSec || 0)} · ${totalSets} Sätze${totalVol > 0 ? ' · ' + Math.round(totalVol) + ' kg' : ''}</div>
+              </div>
+              <button class="btn-sm btn-danger" onclick="deleteHistoryEntry(${wIdx})">✕</button>
             </div>
-            <div class="muted" style="margin:4px 0 8px;">Dauer: ${formatTime(w.durationSec || 0)} · ${totalSets} Sätze</div>
         `;
         w.exercises.forEach(ex => {
           const done = ex.sets.filter(s => s.done);
           if (done.length === 0) return;
-          const summary = done.map(s => `${ex.isWarmupSuperset && s.label ? s.label + ' ' : ''}${s.weight === '' ? 'BW' : s.weight + 'kg'}×${s.reps}`).join(', ');
-          html += `<div style="font-size:0.84rem; margin-top:4px;"><strong>${escapeHtml(ex.name)}:</strong> <span class="muted">${escapeHtml(summary)}</span></div>`;
+          html += `
+            <div class="hist-ex">
+              <div class="hist-ex-head">
+                <span class="${ex.isWarmupSuperset ? 'warmup-label' : 'hist-ex-title'}">${escapeHtml(ex.name)}</span>
+                <span class="muted" style="font-size:0.72rem;">${ex.isWarmupSuperset ? 'Ohne Pause' : (ex.restSec + 's Pause')}</span>
+              </div>
+              <div class="hist-set-row head">
+                <span>${ex.isWarmupSuperset ? 'Übung' : 'Satz'}</span><span>Gewicht</span><span>Wdh</span>
+              </div>
+          `;
+          done.forEach((s, idx) => {
+            const left = ex.isWarmupSuperset ? (s.label || 'Satz ' + (idx + 1)) : ('Satz ' + (idx + 1));
+            const wt = s.weight === '' || s.weight === undefined ? 'BW' : (s.weight + ' kg');
+            html += `
+              <div class="hist-set-row">
+                <span>${escapeHtml(left)}</span>
+                <span style="color:var(--muted);">${escapeHtml(wt)}</span>
+                <span style="font-weight:700; color:var(--accent);">${escapeHtml(s.reps || 0)}</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
         });
         html += `</div>`;
       });
